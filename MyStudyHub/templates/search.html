@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Search | My Study Hub{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a><span>/</span>Search</div>
+<div class="page-title"><div><div class="eyebrow">FIND YOUR STUDY MATERIAL</div><h1>Search notes</h1><p>Search by note title, unit, chapter or PDF filename.</p></div></div>
+<form class="search-form search-wide" action="{{ url_for('search') }}" method="get"><span>⌕</span><input name="q" value="{{ q }}" placeholder="What are you looking for?"><button>Search</button></form>
+{% if q %}
+<h2 class="results-heading">{{ results|length }} result(s) for “{{ q }}”</h2>
+{% for note in results %}
+<div class="note-row"><div class="pdf-icon">PDF</div><div class="note-info"><strong>{{ note.title }}</strong><small>{{ subjects[note.subject].name }} / {{ note.unit_title }} / {{ note.chapter_title }}</small></div><a class="text-link" href="{{ url_for('open_note', note_id=note.id) }}" target="_blank">Open ↗</a></div>
+{% else %}
+<div class="empty-state"><strong>No matching notes found.</strong><p>Try another search term.</p></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

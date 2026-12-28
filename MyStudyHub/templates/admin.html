@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Manage notes | My Study Hub{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a><span>/</span>Admin</div>
+<div class="page-title admin-title"><div><div class="eyebrow">CONTENT CONTROL CENTRE</div><h1>Manage your library</h1><p>Add units, chapters and PDF notes to the right place.</p></div><span class="admin-pill">ADMIN MODE</span></div>
+<div class="admin-grid">
+<section class="admin-card"><div class="eyebrow">STEP 01</div><h2>Add a unit</h2><form method="post" action="{{ url_for('add_unit') }}" class="stack-form"><label>Subject<select name="subject" required>{% for slug, subject in subjects.items() %}<option value="{{ slug }}">{{ subject.name }}</option>{% endfor %}</select></label><label>Unit title<input name="title" placeholder="e.g. Cell Biology" required></label><label>Description<textarea name="description" rows="2" placeholder="Short description (optional)"></textarea></label><button class="button">Add unit</button></form></section>
+<section class="admin-card"><div class="eyebrow">STEP 02</div><h2>Add a chapter</h2><form method="post" action="{{ url_for('add_chapter') }}" class="stack-form"><label>Choose unit<select name="unit_id" required>{% for unit in units %}<option value="{{ unit.id }}">{{ subjects[unit.subject].name }} — {{ unit.title }}</option>{% endfor %}</select></label><label>Chapter title<input name="title" placeholder="e.g. Structure of the cell" required></label><label>Description<textarea name="description" rows="2" placeholder="Short description (optional)"></textarea></label><button class="button" {% if not units %}disabled{% endif %}>Add chapter</button></form>{% if not units %}<small class="muted">Add a unit first.</small>{% endif %}</section>
+<section class="admin-card admin-wide"><div class="eyebrow">STEP 03</div><h2>Upload a PDF note</h2><form method="post" action="{{ url_for('add_note') }}" enctype="multipart/form-data" class="upload-form"><label>Choose chapter<select name="chapter_id" required>{% for chapter in chapters %}<option value="{{ chapter.id }}">{{ subjects[chapter.subject].name }} — {{ chapter.unit_title }} — {{ chapter.title }}</option>{% endfor %}</select></label><label>Note title<input name="title" placeholder="e.g. Introduction to Cell Biology" required></label><label>PDF file<input type="file" name="note_file" accept="application/pdf,.pdf" required></label><button class="button" {% if not chapters %}disabled{% endif %}>Upload PDF ↑</button></form>{% if not chapters %}<small class="muted">Add a chapter first.</small>{% endif %}<small class="muted">PDF only · Maximum file size: 25 MB.</small></section>
+</div>
+<section class="admin-card admin-library"><div class="section-heading"><div><div class="eyebrow">CURRENT CONTENT</div><h2>Units in your library</h2></div></div>
+{% if units %}{% for unit in units %}<div class="admin-list-row"><div><strong>{{ subjects[unit.subject].name }} — {{ unit.title }}</strong><small>{{ unit.chapter_count }} chapters</small></div></div>{% endfor %}{% else %}<p class="muted">No units added yet.</p>{% endif %}
+<div class="section-heading"><div><div class="eyebrow">UPLOADED MATERIAL</div><h2>Manage PDF notes</h2></div></div>
+{% for chapter in chapters %}
+  {% for note in [] %}{% endfor %}
+{% endfor %}
+<p class="muted small">To remove an uploaded note, use the delete control in the note list below.</p>
+{% for chapter in chapters %}
+  <div class="admin-list-row"><div><strong>{{ subjects[chapter.subject].name }} — {{ chapter.unit_title }} — {{ chapter.title }}</strong><small>Chapter</small></div><a class="text-link" href="{{ url_for('chapter_page', chapter_id=chapter.id) }}">View chapter ↗</a></div>
+{% endfor %}
+</section>
+{% endblock %}

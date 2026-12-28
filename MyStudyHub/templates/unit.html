@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ unit.title }} | My Study Hub{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a><span>/</span><a href="{{ url_for('subject_page', slug=unit.subject) }}">{{ subject.name }}</a><span>/</span>{{ unit.title }}</div>
+<div class="page-title"><div><div class="eyebrow">{{ subject.name }} · UNIT</div><h1>{{ unit.title }}</h1><p>{{ unit.description }}</p></div></div>
+<div class="section-heading"><div><div class="eyebrow">TOPICS</div><h2>Chapters</h2></div></div>
+{% if chapters %}
+<div class="chapter-list">
+{% for chapter in chapters %}
+<a class="chapter-row" href="{{ url_for('chapter_page', chapter_id=chapter.id) }}"><span class="chapter-count">{{ "%02d"|format(loop.index) }}</span><span class="chapter-main"><strong>{{ chapter.title }}</strong><small>{{ chapter.description or "Open chapter notes and study material." }}</small></span><span class="chapter-notes">{{ chapter.note_count }} notes</span><span class="arrow">↗</span></a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><strong>No chapters yet.</strong><p>Ask the administrator to add chapters to this unit.</p></div>
+{% endif %}
+{% endblock %}

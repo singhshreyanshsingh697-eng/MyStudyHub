@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="B.Sc. Semester 1 personal study notes library">
+  <title>{% block title %}My Study Hub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+  <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">S</span> MY STUDY HUB</a>
+  <div class="nav-links">
+    <a href="{{ url_for('home') }}">Home</a>
+    {% if admin_logged_in %}
+      <a href="{{ url_for('admin_dashboard') }}">Manage notes</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Admin login</a>
+    {% endif %}
+  </div>
+</nav>
+<main class="page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-list">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">MY STUDY HUB <span>·</span> B.Sc. Semester 1 <span>·</span> Learn at your own pace</footer>
+</body>
+</html>

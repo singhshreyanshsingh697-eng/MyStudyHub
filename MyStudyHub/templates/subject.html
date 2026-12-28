@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.name }} | My Study Hub{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a><span>/</span>{{ subject.name }}</div>
+<section class="page-title"><div class="subject-icon large">{{ subject.icon }}</div><div><div class="eyebrow">SEMESTER 01 SUBJECT</div><h1>{{ subject.name }}</h1><p>{{ subject.description }}</p></div></section>
+<div class="section-heading"><div><div class="eyebrow">COURSE CONTENT</div><h2>Units</h2></div></div>
+{% if units %}
+<div class="unit-grid">
+{% for unit in units %}
+<a class="unit-card" href="{{ url_for('unit_page', unit_id=unit.id) }}"><div class="unit-number">UNIT {{ loop.index }}</div><h3>{{ unit.title }}</h3><p>{{ unit.description or "Explore the chapters and notes in this unit." }}</p><div class="card-stats"><span>{{ unit.chapter_count }} chapters</span><span>{{ unit.note_count }} notes</span></div></a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><span>▤</span><strong>No units have been added yet.</strong><p>The administrator can add units from the Manage Notes page.</p></div>
+{% endif %}
+{% endblock %}
