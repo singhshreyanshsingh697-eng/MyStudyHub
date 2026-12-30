@@ -327,6 +327,27 @@ def create_admin():
     print("Administrator account created/updated.")
 
 init_db()
+def ensure_admin():
+    username = os.environ.get("ADMIN_USERNAME", "").strip()
+    password = os.environ.get("ADMIN_PASSWORD", "")
 
+    if not username or len(password) < 12:
+        return
+
+    with get_db() as db:
+        existing = db.execute(
+            "SELECT id FROM admin WHERE id=1"
+        ).fetchone()
+
+        if not existing:
+            db.execute(
+                """INSERT INTO admin
+                (id, username, password_hash)
+                VALUES (1, ?, ?)""",
+                (username, generate_password_hash(password))
+            )
+
+
+ensure_admin()
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
