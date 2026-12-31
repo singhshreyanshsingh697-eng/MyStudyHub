@@ -592,5 +592,28 @@ def create_admin():
 
 init_db()
 
+def ensure_admin():
+    username = os.environ.get("ADMIN_USERNAME", "").strip()
+    password = os.environ.get("ADMIN_PASSWORD", "")
+
+    if not username or len(password) < 12:
+        print("Admin environment variables are missing or invalid.")
+        return
+
+    with get_db() as db:
+        db.execute("""
+            INSERT INTO admin (id, username, password_hash)
+            VALUES (1, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                username = excluded.username,
+                password_hash = excluded.password_hash
+        """, (username, generate_password_hash(password)))
+
+    print("Admin credentials synchronized successfully.")
+
+ensure_admin()
+
 if __name__ == "__main__":
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
+
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
