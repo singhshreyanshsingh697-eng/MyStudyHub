@@ -43,6 +43,14 @@ def init_db():
             username TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
         CREATE TABLE IF NOT EXISTS units (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             subject TEXT NOT NULL,
@@ -204,6 +212,72 @@ def login():
         flash("Incorrect username or password.", "error")
     return render_template("login.html")
 
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+
+        if not name or not email or not password:
+            flash("Please complete all fields.", "error")
+        elif len(password) < 8:
+            flash("Password must be at least 8 characters.", "error")
+        elif password != confirm:
+            flash("Passwords do not match.", "error")
+        else:
+            try:
+                with get_db() as db:
+                    db.execute(
+                        "INSERT INTO students(name, email, password_hash) VALUES(?,?,?)",
+                        (name, email, generate_password_hash(password))
+                    )
+                flash("Registration successful. Please log in.", "success")
+                return redirect(url_for("student_login"))
+            except sqlite3.IntegrityError:
+                flash("An account with that email already exists.", "error")
+    return render_template("register.html")
+
+
+@app.route("/student-login", methods=["GET", "POST"])
+def student_login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        with get_db() as db:
+            student = db.execute(
+                "SELECT * FROM students WHERE email=?", (email,)
+            ).fetchone()
+
+        if student and check_password_hash(student["password_hash"], password):
+            session.pop("admin_logged_in", None)
+            session["student_id"] = student["id"]
+            session["student_name"] = student["name"]
+            flash("Welcome to MyStudyHub.", "success")
+            return redirect(url_for("student_dashboard"))
+
+        flash("Incorrect email or password.", "error")
+    return render_template("student_login.html")
+
+
+@app.route("/student-dashboard")
+def student_dashboard():
+    if not session.get("student_id"):
+        flash("Please log in to open your student dashboard.", "warning")
+        return redirect(url_for("student_login"))
+    return render_template("student_dashboard.html",
+                           student_name=session.get("student_name", "Student"))
+
+
+@app.route("/student-logout")
+def student_logout():
+    session.pop("student_id", None)
+    session.pop("student_name", None)
+    flash("You have been logged out.", "success")
+    return redirect(url_for("home"))
+
 @app.route("/logout")
 def logout():
     session.clear()
@@ -327,27 +401,6 @@ def create_admin():
     print("Administrator account created/updated.")
 
 init_db()
-def ensure_admin():
-    username = os.environ.get("ADMIN_USERNAME", "").strip()
-    password = os.environ.get("ADMIN_PASSWORD", "")
 
-    if not username or len(password) < 12:
-        return
-
-    with get_db() as db:
-        existing = db.execute(
-            "SELECT id FROM admin WHERE id=1"
-        ).fetchone()
-
-        if not existing:
-            db.execute(
-                """INSERT INTO admin
-                (id, username, password_hash)
-                VALUES (1, ?, ?)""",
-                (username, generate_password_hash(password))
-            )
-
-
-ensure_admin()
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

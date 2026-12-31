@@ -1,37 +1,118 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="B.Sc. Semester 1 personal study notes library">
-  <title>{% block title %}My Study Hub{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}MyStudyHub{% endblock %}</title>
+
+    <meta name="description" content="MyStudyHub - Your online learning platform">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    {% block head %}{% endblock %}
 </head>
+
 <body>
-<nav class="navbar">
-  <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">S</span> MY STUDY HUB</a>
-  <div class="nav-links">
-    <a href="{{ url_for('home') }}">Home</a>
-    {% if admin_logged_in %}
-      <a href="{{ url_for('admin_dashboard') }}">Manage notes</a>
-      <a href="{{ url_for('logout') }}">Logout</a>
-    {% else %}
-      <a href="{{ url_for('login') }}">Admin login</a>
-    {% endif %}
-  </div>
-</nav>
-<main class="page">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="flash-list">
-      {% for category, message in messages %}
-        <div class="flash {{ category }}">{{ message }}</div>
-      {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
-  {% block content %}{% endblock %}
-</main>
-<footer class="footer">MY STUDY HUB <span>·</span> B.Sc. Semester 1 <span>·</span> Learn at your own pace</footer>
+
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a href="/" class="logo">
+                MyStudy<span>Hub</span>
+            </a>
+
+            <nav class="nav-links">
+
+                <a href="/">Home</a>
+
+                {% if session.get('student_logged_in') %}
+
+                    <a href="/student-dashboard">
+                        Student Dashboard
+                    </a>
+
+                    <a href="/student-logout">
+                        Logout
+                    </a>
+
+                {% elif admin_logged_in %}
+
+                    <a href="/admin">
+                        Manage Notes
+                    </a>
+
+                    <a href="/logout">
+                        Admin Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="/student-login">
+                        Student Login
+                    </a>
+
+                    <a href="/register" class="nav-register">
+                        Register
+                    </a>
+
+                    <a href="/login">
+                        Admin Login
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+    </header>
+
+
+    <main class="main-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <footer class="footer">
+
+        <p>
+            © {{ 2026 }} MyStudyHub.
+            All Rights Reserved.
+        </p>
+
+        <p>
+            Learn • Explore • Grow
+        </p>
+
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
 </body>
 </html>

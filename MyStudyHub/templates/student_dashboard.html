@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <h1>Welcome, {{ student_name }}!</h1>
+    <p>Your MyStudyHub student dashboard.</p>
+
+    <h2>Start Learning</h2>
+
+    <div class="dashboard-links">
+        <a href="{{ url_for('subject_page', slug='chemistry') }}">
+            Chemistry
+        </a>
+
+        <a href="{{ url_for('subject_page', slug='botany') }}">
+            Botany
+        </a>
+
+        <a href="{{ url_for('subject_page', slug='zoology') }}">
+            Zoology
+        </a>
+    </div>
+
+    <p>
+        <a href="{{ url_for('student_logout') }}">Logout</a>
+    </p>
+</div>
+{% endblock %}

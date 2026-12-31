@@ -1,0 +1,23 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <h1>Student Login</h1>
+    <p>Welcome back to MyStudyHub.</p>
+
+    <form method="POST" action="{{ url_for('student_login') }}">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>New student?
+        <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+</div>
+{% endblock %}
