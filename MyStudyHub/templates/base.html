@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +13,38 @@
           href="{{ url_for('static', filename='style.css') }}">
 
     {% block head %}{% endblock %}
+
+    <style>
+        .nav-auth-btn {
+            display: inline-block;
+            padding: 9px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 8px;
+            transition: 0.2s ease;
+        }
+
+        .login-btn {
+            background: #2563eb;
+            color: white !important;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white !important;
+        }
+
+        .register-btn {
+            background: #16a34a;
+            color: white !important;
+        }
+
+        .nav-auth-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+    </style>
 </head>
 
 <body>
@@ -28,37 +60,49 @@
 
                 <a href="/">Home</a>
 
-                {% if session.get('student_logged_in') %}
+                <!-- STUDENT LOGIN SYSTEM -->
+
+                {% if session.get('student_id') %}
 
                     <a href="/student-dashboard">
                         Student Dashboard
                     </a>
 
-                    <a href="/student-logout">
-                        Logout
+                    <a href="/student-logout"
+                       class="nav-auth-btn logout-btn">
+                        Student Logout
                     </a>
 
-                {% elif admin_logged_in %}
+                {% else %}
 
-                    <a href="/admin">
-                        Manage Notes
+                    <a href="/student-login"
+                       class="nav-auth-btn login-btn">
+                        Student Login
                     </a>
 
-                    <a href="/logout">
+                    <a href="/register"
+                       class="nav-auth-btn register-btn">
+                        Register
+                    </a>
+
+                {% endif %}
+
+
+                <!-- ADMIN LOGIN SYSTEM -->
+
+                {% if admin_logged_in %}
+
+                    <a href="/admin">Manage Notes</a>
+
+                    <a href="/logout"
+                       class="nav-auth-btn logout-btn">
                         Admin Logout
                     </a>
 
                 {% else %}
 
-                    <a href="/student-login">
-                        Student Login
-                    </a>
-
-                    <a href="/register" class="nav-register">
-                        Register
-                    </a>
-
-                    <a href="/login">
+                    <a href="/login"
+                       class="nav-auth-btn login-btn">
                         Admin Login
                     </a>
 
@@ -92,7 +136,6 @@
 
         {% endwith %}
 
-
         {% block content %}
         {% endblock %}
 
@@ -102,7 +145,7 @@
     <footer class="footer">
 
         <p>
-            © {{ 2026 }} MyStudyHub.
+            © 2026 MyStudyHub.
             All Rights Reserved.
         </p>
 
