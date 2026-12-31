@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,6 +44,103 @@
             opacity: 0.85;
             transform: translateY(-2px);
         }
+
+        /* ADVERTISEMENT POPUP */
+
+        .ad-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 99999;
+        }
+
+        .ad-box {
+            background: white;
+            color: #172033;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: adAppear 0.3s ease;
+        }
+
+        @keyframes adAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ad-box h2 {
+            margin: 10px 0;
+            color: #172033;
+        }
+
+        .ad-box p {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .ad-image {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin: 12px 0;
+        }
+
+        .ad-label {
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .ad-close {
+            background: #64748b;
+            color: white;
+            border: none;
+            padding: 11px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: not-allowed;
+            margin-top: 15px;
+            opacity: 0.6;
+        }
+
+        .ad-close.enabled {
+            background: #dc2626;
+            cursor: pointer;
+            opacity: 1;
+        }
+
+        .ad-visit {
+            display: inline-block;
+            background: #2563eb;
+            color: white !important;
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .ad-countdown {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 10px;
+        }
     </style>
 </head>
 
@@ -59,8 +156,6 @@
             <nav class="nav-links">
 
                 <a href="/">Home</a>
-
-                <!-- STUDENT LOGIN SYSTEM -->
 
                 {% if session.get('student_id') %}
 
@@ -87,9 +182,6 @@
 
                 {% endif %}
 
-
-                <!-- ADMIN LOGIN SYSTEM -->
-
                 {% if admin_logged_in %}
 
                     <a href="/admin">Manage Notes</a>
@@ -112,7 +204,6 @@
 
         </div>
     </header>
-
 
     <main class="main-container">
 
@@ -141,7 +232,6 @@
 
     </main>
 
-
     <footer class="footer">
 
         <p>
@@ -154,6 +244,139 @@
         </p>
 
     </footer>
+
+
+    <!-- STUDENT ADVERTISEMENT POPUP -->
+
+    {% if session.get('student_id') and advertisement %}
+
+    <div class="ad-overlay"
+         id="adOverlay"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="adTitle">
+
+        <div class="ad-box">
+
+            <div class="ad-label">SPONSORED ADVERTISEMENT</div>
+
+            <h2 id="adTitle">
+                {{ advertisement.title }}
+            </h2>
+
+            {% if advertisement.image_url and
+                  (advertisement.image_url.startswith('https://') or
+                   advertisement.image_url.startswith('http://')) %}
+
+                <img class="ad-image"
+                     src="{{ advertisement.image_url }}"
+                     alt="Advertisement">
+
+            {% endif %}
+
+            {% if advertisement.message %}
+                <p>{{ advertisement.message }}</p>
+            {% endif %}
+
+            {% if advertisement.link_url and
+                  (advertisement.link_url.startswith('https://') or
+                   advertisement.link_url.startswith('http://')) %}
+
+                <a class="ad-visit"
+                   href="{{ advertisement.link_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Learn More ↗
+                </a>
+
+            {% endif %}
+
+            <div class="ad-countdown" id="adCountdown">
+                Please wait 3 seconds to close this advertisement.
+            </div>
+
+            <button type="button"
+                    class="ad-close"
+                    id="adClose"
+                    disabled>
+                Close (3)
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+    (function () {
+
+        const overlay = document.getElementById("adOverlay");
+        const closeButton = document.getElementById("adClose");
+        const countdown = document.getElementById("adCountdown");
+
+        if (!overlay || !closeButton) return;
+
+        // Browser-local date
+        const now = new Date();
+
+        const today =
+            now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+
+        const storageKey = "myStudyHubAdClosedDate";
+
+        // Already closed today?
+        try {
+            if (localStorage.getItem(storageKey) === today) {
+                return;
+            }
+        } catch (error) {
+            console.warn("Advertisement storage unavailable.");
+        }
+
+        // Show advertisement
+        overlay.style.display = "flex";
+
+        let remaining = 3;
+
+        const timer = setInterval(function () {
+
+            remaining--;
+
+            if (remaining > 0) {
+                closeButton.textContent = "Close (" + remaining + ")";
+            } else {
+
+                clearInterval(timer);
+
+                closeButton.disabled = false;
+                closeButton.classList.add("enabled");
+                closeButton.textContent = "Close Advertisement";
+
+                countdown.textContent =
+                    "You can now close this advertisement.";
+            }
+
+        }, 1000);
+
+        closeButton.addEventListener("click", function () {
+
+            if (closeButton.disabled) return;
+
+            try {
+                localStorage.setItem(storageKey, today);
+            } catch (error) {
+                console.warn("Could not save advertisement status.");
+            }
+
+            overlay.style.display = "none";
+
+        });
+
+    })();
+    </script>
+
+    {% endif %}
 
     {% block scripts %}{% endblock %}
 

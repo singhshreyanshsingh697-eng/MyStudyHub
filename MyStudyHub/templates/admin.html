@@ -1,7 +1,7 @@
 
 {% extends "base.html" %}
 
-{% block title %}Manage notes | My Study Hub{% endblock %}
+{% block title %}Manage MyStudyHub | Admin{% endblock %}
 
 {% block content %}
 
@@ -14,7 +14,7 @@
     <div>
         <div class="eyebrow">CONTENT CONTROL CENTRE</div>
         <h1>Manage your library</h1>
-        <p>Add units, chapters and PDF notes to the right place.</p>
+        <p>Manage notes, chapters, units and advertisements.</p>
     </div>
     <span class="admin-pill">ADMIN MODE</span>
 </div>
@@ -26,30 +26,21 @@
         <div class="eyebrow">STEP 01</div>
         <h2>Add a unit</h2>
 
-        <form method="post"
-              action="{{ url_for('add_unit') }}"
-              class="stack-form">
-
+        <form method="post" action="{{ url_for('add_unit') }}" class="stack-form">
             <label>Subject
                 <select name="subject" required>
                     {% for slug, subject in subjects.items() %}
-                    <option value="{{ slug }}">
-                        {{ subject.name }}
-                    </option>
+                    <option value="{{ slug }}">{{ subject.name }}</option>
                     {% endfor %}
                 </select>
             </label>
 
             <label>Unit title
-                <input name="title"
-                       placeholder="e.g. Cell Biology"
-                       required>
+                <input name="title" placeholder="e.g. Cell Biology" required>
             </label>
 
             <label>Description
-                <textarea name="description"
-                          rows="2"
-                          placeholder="Short description (optional)"></textarea>
+                <textarea name="description" rows="2"></textarea>
             </label>
 
             <button class="button">Add unit</button>
@@ -61,10 +52,7 @@
         <div class="eyebrow">STEP 02</div>
         <h2>Add a chapter</h2>
 
-        <form method="post"
-              action="{{ url_for('add_chapter') }}"
-              class="stack-form">
-
+        <form method="post" action="{{ url_for('add_chapter') }}" class="stack-form">
             <label>Choose unit
                 <select name="unit_id" required>
                     {% for unit in units %}
@@ -76,26 +64,17 @@
             </label>
 
             <label>Chapter title
-                <input name="title"
-                       placeholder="e.g. Structure of the cell"
-                       required>
+                <input name="title" required>
             </label>
 
             <label>Description
-                <textarea name="description"
-                          rows="2"
-                          placeholder="Short description (optional)"></textarea>
+                <textarea name="description" rows="2"></textarea>
             </label>
 
-            <button class="button"
-                    {% if not units %}disabled{% endif %}>
+            <button class="button" {% if not units %}disabled{% endif %}>
                 Add chapter
             </button>
         </form>
-
-        {% if not units %}
-        <small class="muted">Add a unit first.</small>
-        {% endif %}
     </section>
 
     <!-- UPLOAD PDF -->
@@ -121,111 +100,130 @@
             </label>
 
             <label>Note title
-                <input name="title"
-                       placeholder="e.g. Introduction to Cell Biology"
-                       required>
+                <input name="title" required>
             </label>
 
             <label>PDF file
-                <input type="file"
-                       name="note_file"
-                       accept="application/pdf,.pdf"
-                       required>
+                <input type="file" name="note_file"
+                       accept="application/pdf,.pdf" required>
             </label>
 
-            <button class="button"
-                    {% if not chapters %}disabled{% endif %}>
+            <button class="button" {% if not chapters %}disabled{% endif %}>
                 Upload PDF ↑
             </button>
         </form>
 
-        {% if not chapters %}
-        <small class="muted">Add a chapter first.</small>
-        {% endif %}
-
-        <small class="muted">
-            PDF only · Maximum file size: 25 MB.
-        </small>
+        <small class="muted">PDF only · Maximum file size: 25 MB.</small>
     </section>
 
 </div>
 
-<!-- LIBRARY MANAGEMENT -->
+<!-- ADVERTISEMENT MANAGEMENT -->
 <section class="admin-card admin-library">
 
+    <div class="eyebrow">ADVERTISEMENT CONTROL</div>
+    <h2>Manage advertisements</h2>
+
+    <p class="muted">
+        Advertisements will appear to students once per day.
+    </p>
+
+    <!-- ADD ADVERTISEMENT -->
+    <form method="POST"
+          action="{{ url_for('add_advertisement') }}"
+          class="stack-form">
+
+        <label>Advertisement title
+            <input name="title" placeholder="Advertisement title" required>
+        </label>
+
+        <label>Advertisement message
+            <textarea name="message" rows="3"
+                      placeholder="Enter advertisement details"></textarea>
+        </label>
+
+        <label>Image URL
+            <input name="image_url" type="url"
+                   placeholder="https://example.com/image.jpg">
+        </label>
+
+        <label>Destination link
+            <input name="link_url" type="url"
+                   placeholder="https://example.com">
+        </label>
+
+        <button class="button">+ Add advertisement</button>
+
+    </form>
+
     <div class="section-heading">
-        <div>
-            <div class="eyebrow">CURRENT CONTENT</div>
-            <h2>Units in your library</h2>
-        </div>
+        <h2>All advertisements</h2>
     </div>
 
-    {% if units %}
+    {% if advertisements %}
 
-        {% for unit in units %}
-        <div class="admin-list-row">
-            <div>
-                <strong>
-                    {{ subjects[unit.subject].name }} — {{ unit.title }}
-                </strong>
-                <small>{{ unit.chapter_count }} chapters</small>
-            </div>
-        </div>
-        {% endfor %}
+        {% for ad in advertisements %}
 
-    {% else %}
+        <div class="admin-list-row" style="display:block;">
 
-        <p class="muted">No units added yet.</p>
+            <strong>{{ ad.title }}</strong>
 
-    {% endif %}
+            <small>
+                Status:
+                {% if ad.active %}
+                    <span style="color:green;">Active</span>
+                {% else %}
+                    <span style="color:red;">Inactive</span>
+                {% endif %}
+            </small>
 
+            <!-- EDIT ADVERTISEMENT -->
+            <form method="POST"
+                  action="{{ url_for('edit_advertisement', ad_id=ad.id) }}"
+                  class="stack-form">
 
-    <!-- UPLOADED NOTES -->
+                <label>Title
+                    <input name="title" value="{{ ad.title }}" required>
+                </label>
 
-    <div class="section-heading">
-        <div>
-            <div class="eyebrow">UPLOADED MATERIAL</div>
-            <h2>Manage PDF notes</h2>
-        </div>
-    </div>
+                <label>Message
+                    <textarea name="message" rows="2">{{ ad.message }}</textarea>
+                </label>
 
-    {% if notes %}
+                <label>Image URL
+                    <input name="image_url" type="url"
+                           value="{{ ad.image_url }}">
+                </label>
 
-        {% for note in notes %}
+                <label>Destination link
+                    <input name="link_url" type="url"
+                           value="{{ ad.link_url }}">
+                </label>
 
-        <div class="admin-list-row">
+                <button class="button">Save changes</button>
 
-            <div>
-                <strong>{{ note.title }}</strong>
+            </form>
 
-                <small>
-                    {{ subjects[note.subject].name }}
-                    — {{ note.unit_title }}
-                    — {{ note.chapter_title }}
-                </small>
-
-                <small>
-                    File: {{ note.original_name }}
-                </small>
-            </div>
-
-            <div style="display:flex; gap:10px; align-items:center;">
+            <div style="display:flex;gap:10px;margin-top:12px;">
 
                 <form method="POST"
-                      action="{{ url_for('delete_note', note_id=note.id) }}"
-                      onsubmit="return confirm('Are you sure you want to permanently delete this PDF note?');">
+                      action="{{ url_for('toggle_advertisement', ad_id=ad.id) }}">
+
+                    <button class="button" type="submit">
+                        {% if ad.active %}Deactivate{% else %}Activate{% endif %}
+                    </button>
+
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('delete_advertisement', ad_id=ad.id) }}"
+                      onsubmit="return confirm('Delete this advertisement permanently?');">
 
                     <button type="submit"
-                            style="background:#dc2626;
-                                   color:white;
-                                   border:none;
-                                   padding:9px 15px;
-                                   border-radius:7px;
-                                   cursor:pointer;
-                                   font-weight:600;">
-
+                            style="background:#dc2626;color:white;
+                                   padding:9px 15px;border:0;
+                                   border-radius:7px;">
                         Delete
-
                     </button>
 
                 </form>
@@ -238,39 +236,81 @@
 
     {% else %}
 
-        <p class="muted">No PDF notes uploaded yet.</p>
+        <p class="muted">No advertisements added yet.</p>
 
     {% endif %}
 
-    <!-- CHAPTER LIST -->
+</section>
+
+<!-- EXISTING LIBRARY -->
+<section class="admin-card admin-library">
+
+    <div class="eyebrow">CURRENT CONTENT</div>
+    <h2>Units in your library</h2>
+
+    {% for unit in units %}
+    <div class="admin-list-row">
+        <div>
+            <strong>{{ subjects[unit.subject].name }} — {{ unit.title }}</strong>
+            <small>{{ unit.chapter_count }} chapters</small>
+        </div>
+    </div>
+    {% else %}
+    <p class="muted">No units added yet.</p>
+    {% endfor %}
 
     <div class="section-heading">
+        <h2>Manage PDF notes</h2>
+    </div>
+
+    {% for note in notes %}
+    <div class="admin-list-row">
         <div>
-            <div class="eyebrow">CHAPTERS</div>
-            <h2>Manage chapters</h2>
+            <strong>{{ note.title }}</strong>
+            <small>
+                {{ subjects[note.subject].name }}
+                — {{ note.unit_title }}
+                — {{ note.chapter_title }}
+            </small>
+            <small>File: {{ note.original_name }}</small>
         </div>
+
+        <form method="POST"
+              action="{{ url_for('delete_note', note_id=note.id) }}"
+              onsubmit="return confirm('Delete this PDF note?');">
+
+            <button type="submit"
+                    style="background:#dc2626;color:white;
+                           border:0;padding:9px 15px;border-radius:7px;">
+                Delete
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <p class="muted">No PDF notes uploaded yet.</p>
+    {% endfor %}
+
+    <div class="section-heading">
+        <h2>Manage chapters</h2>
     </div>
 
     {% for chapter in chapters %}
-
     <div class="admin-list-row">
-
         <div>
             <strong>
                 {{ subjects[chapter.subject].name }}
                 — {{ chapter.unit_title }}
                 — {{ chapter.title }}
             </strong>
-            <small>Chapter</small>
         </div>
 
         <a class="text-link"
            href="{{ url_for('chapter_page', chapter_id=chapter.id) }}">
             View chapter ↗
         </a>
-
     </div>
-
+    {% else %}
+    <p class="muted">No chapters added yet.</p>
     {% endfor %}
 
 </section>

@@ -79,6 +79,15 @@ def init_db():
             original_name TEXT NOT NULL,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS advertisements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            message TEXT DEFAULT '',
+            image_url TEXT DEFAULT '',
+            link_url TEXT DEFAULT '',
+            active INTEGER DEFAULT 1,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        );
         """)
 
 def admin_required(fn):
@@ -95,8 +104,22 @@ def allowed_pdf(filename):
 
 @app.context_processor
 def inject_globals():
-    return {"subjects": SUBJECTS, "admin_logged_in": session.get("admin_logged_in", False)}
+    advertisement = None
 
+    if session.get("student_id"):
+        with get_db() as db:
+            advertisement = db.execute("""
+                SELECT * FROM advertisements
+                WHERE active = 1
+                ORDER BY RANDOM()
+                LIMIT 1
+            """).fetchone()
+
+    return {
+        "subjects": SUBJECTS,
+        "admin_logged_in": session.get("admin_logged_in", False),
+        "advertisement": advertisement
+    }
 @app.route("/")
 def home():
     with get_db() as db:
@@ -328,6 +351,7 @@ def logout():
     return redirect(url_for("home"))
 
 
+
 @app.route("/admin")
 @admin_required
 def admin_dashboard():
@@ -359,12 +383,19 @@ def admin_dashboard():
             ORDER BY n.id DESC
         """).fetchall()
 
+        advertisements = db.execute("""
+            SELECT * FROM advertisements
+            ORDER BY id DESC
+        """).fetchall()
+
     return render_template(
         "admin.html",
         units=units,
         chapters=chapters,
-        notes=notes
+        notes=notes,
+        advertisements=advertisements
     )
+
 @app.route("/admin/unit/add", methods=["POST"])
 @admin_required
 def add_unit():
@@ -460,6 +491,87 @@ def delete_note(note_id):
 def too_large(_error):
     flash("That file is too large. The maximum upload size is 25 MB.", "error")
     return redirect(request.referrer or url_for("home"))
+
+@app.route("/admin/advertisement/add", methods=["POST"])
+@admin_required
+def add_advertisement():
+
+    title = request.form.get("title", "").strip()
+    message = request.form.get("message", "").strip()
+    image_url = request.form.get("image_url", "").strip()
+    link_url = request.form.get("link_url", "").strip()
+
+    if not title:
+        flash("Advertisement title is required.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    with get_db() as db:
+        db.execute("""
+            INSERT INTO advertisements
+            (title, message, image_url, link_url, active)
+            VALUES (?, ?, ?, ?, 1)
+        """, (title, message, image_url, link_url))
+
+    flash("Advertisement added successfully.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/advertisement/<int:ad_id>/toggle", methods=["POST"])
+@admin_required
+def toggle_advertisement(ad_id):
+
+    with get_db() as db:
+        ad = db.execute(
+            "SELECT * FROM advertisements WHERE id=?", (ad_id,)
+        ).fetchone()
+
+        if not ad:
+            flash("Advertisement not found.", "error")
+        else:
+            db.execute(
+                "UPDATE advertisements SET active=? WHERE id=?",
+                (0 if ad["active"] else 1, ad_id)
+            )
+            flash("Advertisement status updated.", "success")
+
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/advertisement/<int:ad_id>/edit", methods=["POST"])
+@admin_required
+def edit_advertisement(ad_id):
+
+    title = request.form.get("title", "").strip()
+    message = request.form.get("message", "").strip()
+    image_url = request.form.get("image_url", "").strip()
+    link_url = request.form.get("link_url", "").strip()
+
+    if not title:
+        flash("Advertisement title is required.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    with get_db() as db:
+        db.execute("""
+            UPDATE advertisements
+            SET title=?, message=?, image_url=?, link_url=?
+            WHERE id=?
+        """, (title, message, image_url, link_url, ad_id))
+
+    flash("Advertisement updated.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/advertisement/<int:ad_id>/delete", methods=["POST"])
+@admin_required
+def delete_advertisement(ad_id):
+
+    with get_db() as db:
+        db.execute(
+            "DELETE FROM advertisements WHERE id=?", (ad_id,)
+        )
+
+    flash("Advertisement deleted.", "success")
+    return redirect(url_for("admin_dashboard"))
 
 @app.cli.command("create-admin")
 def create_admin():
