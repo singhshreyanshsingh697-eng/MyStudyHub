@@ -19,6 +19,12 @@ DB_PATH = DATA_DIR / "studyhub.db"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
+from datetime import timedelta
+
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["SESSION_COOKIE_PERMANENT"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-this-secret")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB per upload
 ALLOWED_EXTENSIONS = {"pdf"}
@@ -197,24 +203,38 @@ def download_note(note_id):
     return send_from_directory(UPLOAD_DIR, note["filename"], as_attachment=True,
                                download_name=note["original_name"], mimetype="application/pdf")
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
+
         with get_db() as db:
-            admin = db.execute("SELECT * FROM admin WHERE username=?", (username,)).fetchone()
+            admin = db.execute(
+                "SELECT * FROM admin WHERE username=?", (username,)
+            ).fetchone()
+
         if admin and check_password_hash(admin["password_hash"], password):
             session.clear()
+            session.permanent = True
             session["admin_logged_in"] = True
             flash("Welcome back. You are logged in.", "success")
             return redirect(url_for("admin_dashboard"))
+
         flash("Incorrect username or password.", "error")
+
     return render_template("login.html")
+
 
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+
+    # Already logged in? Go to dashboard.
+    if session.get("student_id"):
+        return redirect(url_for("student_dashboard"))
+
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
@@ -223,10 +243,13 @@ def register():
 
         if not name or not email or not password:
             flash("Please complete all fields.", "error")
+
         elif len(password) < 8:
             flash("Password must be at least 8 characters.", "error")
+
         elif password != confirm:
             flash("Passwords do not match.", "error")
+
         else:
             try:
                 with get_db() as db:
@@ -234,71 +257,114 @@ def register():
                         "INSERT INTO students(name, email, password_hash) VALUES(?,?,?)",
                         (name, email, generate_password_hash(password))
                     )
+
                 flash("Registration successful. Please log in.", "success")
                 return redirect(url_for("student_login"))
+
             except sqlite3.IntegrityError:
                 flash("An account with that email already exists.", "error")
+
     return render_template("register.html")
 
 
 @app.route("/student-login", methods=["GET", "POST"])
 def student_login():
+
+    # Already logged in? Go to dashboard.
+    if session.get("student_id"):
+        return redirect(url_for("student_dashboard"))
+
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+
         with get_db() as db:
             student = db.execute(
                 "SELECT * FROM students WHERE email=?", (email,)
             ).fetchone()
 
         if student and check_password_hash(student["password_hash"], password):
-            session.pop("admin_logged_in", None)
+            session.clear()
+            session.permanent = True
             session["student_id"] = student["id"]
             session["student_name"] = student["name"]
+
             flash("Welcome to MyStudyHub.", "success")
             return redirect(url_for("student_dashboard"))
 
         flash("Incorrect email or password.", "error")
+
     return render_template("student_login.html")
 
 
 @app.route("/student-dashboard")
 def student_dashboard():
+
     if not session.get("student_id"):
         flash("Please log in to open your student dashboard.", "warning")
         return redirect(url_for("student_login"))
-    return render_template("student_dashboard.html",
-                           student_name=session.get("student_name", "Student"))
+
+    return render_template(
+        "student_dashboard.html",
+        student_name=session.get("student_name", "Student")
+    )
 
 
 @app.route("/student-logout")
 def student_logout():
+
     session.pop("student_id", None)
     session.pop("student_name", None)
+
     flash("You have been logged out.", "success")
     return redirect(url_for("home"))
 
+
 @app.route("/logout")
 def logout():
+
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("home"))
+
 
 @app.route("/admin")
 @admin_required
 def admin_dashboard():
     with get_db() as db:
+
         units = db.execute("""
-            SELECT u.*, (SELECT COUNT(*) FROM chapters c WHERE c.unit_id=u.id) AS chapter_count
-            FROM units u ORDER BY u.subject, u.id
+            SELECT u.*,
+            (SELECT COUNT(*) FROM chapters c
+             WHERE c.unit_id = u.id) AS chapter_count
+            FROM units u
+            ORDER BY u.subject, u.id
         """).fetchall()
+
         chapters = db.execute("""
             SELECT c.*, u.title AS unit_title, u.subject
-            FROM chapters c JOIN units u ON c.unit_id=u.id
+            FROM chapters c
+            JOIN units u ON c.unit_id = u.id
             ORDER BY u.subject, u.id, c.id
         """).fetchall()
-    return render_template("admin.html", units=units, chapters=chapters)
 
+        notes = db.execute("""
+            SELECT n.*,
+                   c.title AS chapter_title,
+                   u.title AS unit_title,
+                   u.subject
+            FROM notes n
+            JOIN chapters c ON n.chapter_id = c.id
+            JOIN units u ON c.unit_id = u.id
+            ORDER BY n.id DESC
+        """).fetchall()
+
+    return render_template(
+        "admin.html",
+        units=units,
+        chapters=chapters,
+        notes=notes
+    )
 @app.route("/admin/unit/add", methods=["POST"])
 @admin_required
 def add_unit():
@@ -367,15 +433,27 @@ def add_note():
 @app.route("/admin/note/<int:note_id>/delete", methods=["POST"])
 @admin_required
 def delete_note(note_id):
+
     with get_db() as db:
-        note = db.execute("SELECT * FROM notes WHERE id=?", (note_id,)).fetchone()
-        if note:
-            try:
-                (UPLOAD_DIR / note["filename"]).unlink(missing_ok=True)
-            except OSError:
-                pass
-            db.execute("DELETE FROM notes WHERE id=?", (note_id,))
-            flash("Note deleted.", "success")
+        note = db.execute(
+            "SELECT * FROM notes WHERE id=?", (note_id,)
+        ).fetchone()
+
+        if not note:
+            flash("Note not found.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        try:
+            (UPLOAD_DIR / note["filename"]).unlink(missing_ok=True)
+        except OSError:
+            flash("Could not delete the uploaded file.", "error")
+            return redirect(url_for("admin_dashboard"))
+
+        db.execute(
+            "DELETE FROM notes WHERE id=?", (note_id,)
+        )
+
+    flash("PDF note deleted successfully.", "success")
     return redirect(url_for("admin_dashboard"))
 
 @app.errorhandler(413)
