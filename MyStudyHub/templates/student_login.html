@@ -1,23 +1,94 @@
 
 {% extends "base.html" %}
 
+{% block title %}Student Login | MyStudyHub{% endblock %}
+
 {% block content %}
-<div class="auth-container">
-    <h1>Student Login</h1>
-    <p>Welcome back to MyStudyHub.</p>
 
-    <form method="POST" action="{{ url_for('student_login') }}">
-        <label>Email Address</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+<div class="auth-page">
 
-        <label>Password</label>
-        <input type="password" name="password" placeholder="Enter your password" required>
+    <div class="auth-card">
 
-        <button type="submit">Login</button>
-    </form>
+        <div class="auth-brand-icon">M</div>
 
-    <p>New student?
-        <a href="{{ url_for('register') }}">Create an account</a>
-    </p>
+        <div class="auth-eyebrow">WELCOME BACK</div>
+
+        <h1>Student Login</h1>
+
+        <p class="auth-subtitle">
+            Continue your learning journey with MyStudyHub.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('student_login') }}"
+              class="auth-form">
+
+            <div class="auth-field">
+                <label for="login-email">Email Address</label>
+                <input
+                    id="login-email"
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required>
+            </div>
+
+            <div class="auth-field">
+                <label for="login-password">Password</label>
+
+                <div class="password-wrap">
+                    <input
+                        id="login-password"
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+
+                    <button type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('login-password', this)">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Login to MyStudyHub
+                <span>→</span>
+            </button>
+
+        </form>
+
+        <div class="auth-bottom">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </div>
+
+        <div class="auth-security">
+            <span>🔒</span>
+            Your student account is protected.
+        </div>
+
+    </div>
+
 </div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(id, button) {
+    const field = document.getElementById(id);
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.textContent = "Hide";
+    } else {
+        field.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
 {% endblock %}

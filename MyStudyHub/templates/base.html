@@ -7,7 +7,8 @@
 
     <title>{% block title %}MyStudyHub{% endblock %}</title>
 
-    <meta name="description" content="MyStudyHub - Your online learning platform">
+    <meta name="description"
+          content="MyStudyHub - Your online learning platform">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -15,13 +16,43 @@
     {% block head %}{% endblock %}
 
     <style>
+        /* NAVIGATION */
+
+        .navbar {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .nav-links a.active {
+            color: #60a5fa !important;
+            font-weight: 700;
+            position: relative;
+        }
+
         .nav-auth-btn {
             display: inline-block;
             padding: 9px 17px;
             border-radius: 8px;
-            text-decoration: none;
             font-weight: 600;
-            margin-left: 8px;
+            margin-left: 4px;
             transition: 0.2s ease;
         }
 
@@ -43,6 +74,51 @@
         .nav-auth-btn:hover {
             opacity: 0.85;
             transform: translateY(-2px);
+        }
+
+        .nav-menu-btn {
+            display: none;
+            background: transparent;
+            color: inherit;
+            border: 1px solid #64748b;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+
+            .nav-container {
+                flex-wrap: wrap;
+            }
+
+            .nav-menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding: 12px 0;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 11px 12px;
+                margin: 0;
+            }
+
+            .nav-links .nav-auth-btn {
+                text-align: center;
+            }
         }
 
         /* ADVERTISEMENT POPUP */
@@ -146,20 +222,45 @@
 
 <body>
 
+    <!-- NAVIGATION BAR -->
+
     <header class="navbar">
+
         <div class="nav-container">
 
             <a href="/" class="logo">
                 MyStudy<span>Hub</span>
             </a>
 
-            <nav class="nav-links">
+            <button
+                type="button"
+                class="nav-menu-btn"
+                id="navMenuBtn"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="navLinks">
 
-                <a href="/">Home</a>
+                ☰
+
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+
+                <!-- HOME -->
+
+                <a href="/"
+                   class="{% if request.path == '/' %}active{% endif %}"
+                   {% if request.path == '/' %}aria-current="page"{% endif %}>
+                    Home
+                </a>
+
+                <!-- STUDENT NAVIGATION -->
 
                 {% if session.get('student_id') %}
 
-                    <a href="/student-dashboard">
+                    <a href="/student-dashboard"
+                       class="{% if request.path == '/student-dashboard' %}active{% endif %}"
+                       {% if request.path == '/student-dashboard' %}aria-current="page"{% endif %}>
                         Student Dashboard
                     </a>
 
@@ -171,31 +272,34 @@
                 {% else %}
 
                     <a href="/student-login"
-                       class="nav-auth-btn login-btn">
+                       class="nav-auth-btn login-btn
+                       {% if request.path == '/student-login' %}active{% endif %}"
+                       {% if request.path == '/student-login' %}aria-current="page"{% endif %}>
                         Student Login
                     </a>
 
                     <a href="/register"
-                       class="nav-auth-btn register-btn">
+                       class="nav-auth-btn register-btn
+                       {% if request.path == '/register' %}active{% endif %}"
+                       {% if request.path == '/register' %}aria-current="page"{% endif %}>
                         Register
                     </a>
 
                 {% endif %}
 
+                <!-- ADMIN NAVIGATION -->
+
                 {% if admin_logged_in %}
 
-                    <a href="/admin">Manage Notes</a>
+                    <a href="/admin"
+                       class="{% if request.path == '/admin' %}active{% endif %}"
+                       {% if request.path == '/admin' %}aria-current="page"{% endif %}>
+                        Manage Notes
+                    </a>
 
                     <a href="/logout"
                        class="nav-auth-btn logout-btn">
                         Admin Logout
-                    </a>
-
-                {% else %}
-
-                    <a href="/login"
-                       class="nav-auth-btn login-btn">
-                        Admin Login
                     </a>
 
                 {% endif %}
@@ -203,7 +307,10 @@
             </nav>
 
         </div>
+
     </header>
+
+    <!-- MAIN CONTENT -->
 
     <main class="main-container">
 
@@ -232,10 +339,12 @@
 
     </main>
 
+    <!-- FOOTER -->
+
     <footer class="footer">
 
         <p>
-            © 2026 MyStudyHub.
+            © 2027 MyStudyHub.
             All Rights Reserved.
         </p>
 
@@ -244,7 +353,6 @@
         </p>
 
     </footer>
-
 
     <!-- STUDENT ADVERTISEMENT POPUP -->
 
@@ -315,7 +423,6 @@
 
         if (!overlay || !closeButton) return;
 
-        // Browser-local date
         const now = new Date();
 
         const today =
@@ -325,7 +432,6 @@
 
         const storageKey = "myStudyHubAdClosedDate";
 
-        // Already closed today?
         try {
             if (localStorage.getItem(storageKey) === today) {
                 return;
@@ -334,7 +440,6 @@
             console.warn("Advertisement storage unavailable.");
         }
 
-        // Show advertisement
         overlay.style.display = "flex";
 
         let remaining = 3;
@@ -377,6 +482,45 @@
     </script>
 
     {% endif %}
+
+    <!-- MOBILE NAVIGATION SCRIPT -->
+
+    <script>
+    (function () {
+
+        const menuButton = document.getElementById("navMenuBtn");
+        const navLinks = document.getElementById("navLinks");
+
+        if (!menuButton || !navLinks) return;
+
+        menuButton.addEventListener("click", function () {
+
+            const isOpen = navLinks.classList.toggle("open");
+
+            menuButton.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+            menuButton.textContent = isOpen ? "✕" : "☰";
+
+        });
+
+        navLinks.querySelectorAll("a").forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                navLinks.classList.remove("open");
+
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.textContent = "☰";
+
+            });
+
+        });
+
+    })();
+    </script>
 
     {% block scripts %}{% endblock %}
 
