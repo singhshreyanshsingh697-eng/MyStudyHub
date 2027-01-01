@@ -1,29 +1,172 @@
-
+```html
 {% extends "base.html" %}
 
+{% block title %}Student Dashboard | MyStudyHub{% endblock %}
+
 {% block content %}
-<div class="auth-container">
-    <h1>Welcome, {{ student_name }}!</h1>
-    <p>Your MyStudyHub student dashboard.</p>
 
-    <h2>Start Learning</h2>
+<div class="dashboard-container">
 
-    <div class="dashboard-links">
-        <a href="{{ url_for('subject_page', slug='chemistry') }}">
-            Chemistry
-        </a>
+    <!-- Welcome Section -->
+    <section class="dashboard-welcome">
+        <div>
+            <p class="dashboard-label">STUDENT PORTAL</p>
+            <h1>Welcome back, {{ student_name }}! 👋</h1>
+            <p>Ready to continue your learning journey?</p>
+        </div>
+        <div class="welcome-icon">📚</div>
+    </section>
 
-        <a href="{{ url_for('subject_page', slug='botany') }}">
-            Botany
-        </a>
+    <!-- Quick Statistics -->
+    <section class="dashboard-stats">
 
-        <a href="{{ url_for('subject_page', slug='zoology') }}">
-            Zoology
-        </a>
+        <div class="dashboard-stat-card">
+            <span>📖</span>
+            <h3>3</h3>
+            <p>Available Subjects</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <span>📝</span>
+            <h3>Study</h3>
+            <p>Learning Resources</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <span>🎓</span>
+            <h3>MyStudyHub</h3>
+            <p>Your Learning Space</p>
+        </div>
+
+    </section>
+
+    <!-- Subject Section -->
+    <section class="dashboard-section">
+
+        <div class="dashboard-heading">
+            <div>
+                <h2>Explore Subjects</h2>
+                <p>Choose a subject to access your study material.</p>
+            </div>
+        </div>
+
+        <div class="subject-grid">
+
+            <a class="subject-card chemistry-card"
+               href="{{ url_for('subject_page', slug='chemistry') }}">
+
+                <div class="subject-icon">🧪</div>
+                <h3>Chemistry</h3>
+                <p>Explore chemistry notes and study resources.</p>
+                <span>Explore Subject →</span>
+
+            </a>
+
+            <a class="subject-card botany-card"
+               href="{{ url_for('subject_page', slug='botany') }}">
+
+                <div class="subject-icon">🌿</div>
+                <h3>Botany</h3>
+                <p>Explore plant science notes and resources.</p>
+                <span>Explore Subject →</span>
+
+            </a>
+
+            <a class="subject-card zoology-card"
+               href="{{ url_for('subject_page', slug='zoology') }}">
+
+                <div class="subject-icon">🧬</div>
+                <h3>Zoology</h3>
+                <p>Explore animal science notes and resources.</p>
+                <span>Explore Subject →</span>
+
+            </a>
+
+        </div>
+
+    </section>
+
+   <!-- Recent Notes -->
+<section class="dashboard-section">
+
+    <div class="dashboard-heading">
+        <div>
+            <h2>Recently Uploaded Notes</h2>
+            <p>Access the latest study materials uploaded by admin.</p>
+        </div>
     </div>
 
-    <p>
-        <a href="{{ url_for('student_logout') }}">Logout</a>
-    </p>
+    <div class="recent-notes-box">
+
+        {% if recent_notes %}
+
+            <div class="recent-notes-list">
+
+                {% for note in recent_notes %}
+
+                    <div class="recent-note-item">
+
+                        <div class="recent-note-icon">📄</div>
+
+                        <div class="recent-note-details">
+
+                            <h3>{{ note.title }}</h3>
+
+                            <p>
+                                {{ subjects[note.subject].name }}
+                                · {{ note.unit_title }}
+                                · {{ note.chapter_title }}
+                            </p>
+
+                            <small>
+                                Uploaded: {{ note.created_at }}
+                            </small>
+
+                        </div>
+
+                        <a href="{{ url_for('open_note', note_id=note.id) }}"
+                           target="_blank"
+                           class="recent-note-button">
+                            View PDF →
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="recent-notes-icon">📂</div>
+            <h3>No Notes Uploaded Yet</h3>
+            <p>New study materials will appear here when admin uploads them.</p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+    <!-- Profile Section -->
+    <section class="dashboard-profile">
+
+        <div class="profile-avatar">👤</div>
+
+        <div class="profile-details">
+            <h2>My Student Profile</h2>
+            <p><strong>Name:</strong> {{ student_name }}</p>
+            <p><strong>Account:</strong> Registered Student</p>
+            <p><strong>Platform:</strong> MyStudyHub</p>
+        </div>
+
+        <a class="dashboard-logout"
+           href="{{ url_for('student_logout') }}">
+            Logout
+        </a>
+
+    </section>
+
 </div>
+
 {% endblock %}

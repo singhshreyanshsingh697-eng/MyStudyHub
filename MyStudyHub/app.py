@@ -319,7 +319,6 @@ def student_login():
 
     return render_template("student_login.html")
 
-
 @app.route("/student-dashboard")
 def student_dashboard():
 
@@ -327,11 +326,28 @@ def student_dashboard():
         flash("Please log in to open your student dashboard.", "warning")
         return redirect(url_for("student_login"))
 
+    with get_db() as db:
+        recent_notes = db.execute("""
+            SELECT
+                n.id,
+                n.title,
+                n.original_name,
+                n.created_at,
+                c.title AS chapter_title,
+                u.title AS unit_title,
+                u.subject
+            FROM notes n
+            JOIN chapters c ON n.chapter_id = c.id
+            JOIN units u ON c.unit_id = u.id
+            ORDER BY n.id DESC
+            LIMIT 6
+        """).fetchall()
+
     return render_template(
         "student_dashboard.html",
-        student_name=session.get("student_name", "Student")
+        student_name=session.get("student_name", "Student"),
+        recent_notes=recent_notes
     )
-
 
 @app.route("/student-logout")
 def student_logout():
@@ -342,15 +358,12 @@ def student_logout():
     flash("You have been logged out.", "success")
     return redirect(url_for("home"))
 
-
 @app.route("/logout")
 def logout():
 
     session.clear()
     flash("You have been logged out.", "success")
     return redirect(url_for("home"))
-
-
 
 @app.route("/admin")
 @admin_required
