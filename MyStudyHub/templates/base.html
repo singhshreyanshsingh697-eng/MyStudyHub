@@ -5,524 +5,323 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}MyStudyHub{% endblock %}</title>
+    <title>{% block title %}MyStudyHub | Learn. Explore. Grow.{% endblock %}</title>
 
     <meta name="description"
-          content="MyStudyHub - Your online learning platform">
+          content="MyStudyHub - Your online BSc learning platform for Chemistry, Botany and Zoology.">
+
+    <meta name="theme-color" content="#080d18">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
     {% block head %}{% endblock %}
-
-    <style>
-        /* NAVIGATION */
-
-        .navbar {
-            position: relative;
-            z-index: 1000;
-        }
-
-        .nav-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            transition: 0.2s ease;
-        }
-
-        .nav-links a.active {
-            color: #60a5fa !important;
-            font-weight: 700;
-            position: relative;
-        }
-
-        .nav-auth-btn {
-            display: inline-block;
-            padding: 9px 17px;
-            border-radius: 8px;
-            font-weight: 600;
-            margin-left: 4px;
-            transition: 0.2s ease;
-        }
-
-        .login-btn {
-            background: #2563eb;
-            color: white !important;
-        }
-
-        .logout-btn {
-            background: #dc2626;
-            color: white !important;
-        }
-
-        .register-btn {
-            background: #16a34a;
-            color: white !important;
-        }
-
-        .nav-auth-btn:hover {
-            opacity: 0.85;
-            transform: translateY(-2px);
-        }
-
-        .nav-menu-btn {
-            display: none;
-            background: transparent;
-            color: inherit;
-            border: 1px solid #64748b;
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        @media (max-width: 768px) {
-
-            .nav-container {
-                flex-wrap: wrap;
-            }
-
-            .nav-menu-btn {
-                display: block;
-            }
-
-            .nav-links {
-                display: none;
-                width: 100%;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 8px;
-                padding: 12px 0;
-            }
-
-            .nav-links.open {
-                display: flex;
-            }
-
-            .nav-links a {
-                display: block;
-                padding: 11px 12px;
-                margin: 0;
-            }
-
-            .nav-links .nav-auth-btn {
-                text-align: center;
-            }
-        }
-
-        /* ADVERTISEMENT POPUP */
-
-        .ad-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.75);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 99999;
-        }
-
-        .ad-box {
-            background: white;
-            color: #172033;
-            width: 100%;
-            max-width: 460px;
-            border-radius: 16px;
-            padding: 25px;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            animation: adAppear 0.3s ease;
-        }
-
-        @keyframes adAppear {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .ad-box h2 {
-            margin: 10px 0;
-            color: #172033;
-        }
-
-        .ad-box p {
-            color: #475569;
-            line-height: 1.6;
-        }
-
-        .ad-image {
-            width: 100%;
-            max-height: 220px;
-            object-fit: contain;
-            border-radius: 10px;
-            margin: 12px 0;
-        }
-
-        .ad-label {
-            color: #2563eb;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-
-        .ad-close {
-            background: #64748b;
-            color: white;
-            border: none;
-            padding: 11px 25px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: not-allowed;
-            margin-top: 15px;
-            opacity: 0.6;
-        }
-
-        .ad-close.enabled {
-            background: #dc2626;
-            cursor: pointer;
-            opacity: 1;
-        }
-
-        .ad-visit {
-            display: inline-block;
-            background: #2563eb;
-            color: white !important;
-            text-decoration: none;
-            padding: 11px 20px;
-            border-radius: 8px;
-            margin-top: 12px;
-            font-weight: 600;
-        }
-
-        .ad-countdown {
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 10px;
-        }
-    </style>
 </head>
 
 <body>
 
-    <!-- NAVIGATION BAR -->
+<a href="#main-content" class="skip-link">Skip to content</a>
 
-    <header class="navbar">
+<!-- NAVIGATION -->
 
-        <div class="nav-container">
+<header class="navbar">
+    <div class="nav-container">
 
-            <a href="/" class="logo">
-                MyStudy<span>Hub</span>
-            </a>
+        <a href="/" class="logo" aria-label="MyStudyHub homepage">
+            <span class="brand-mark">M</span>
+            <span>MyStudy<span>Hub</span></span>
+        </a>
 
-            <button
-                type="button"
+        <button type="button"
                 class="nav-menu-btn"
                 id="navMenuBtn"
                 aria-label="Open navigation menu"
                 aria-expanded="false"
                 aria-controls="navLinks">
+            ☰
+        </button>
 
-                ☰
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
 
-            </button>
+            <a href="/"
+               class="{% if request.path == '/' %}active{% endif %}"
+               {% if request.path == '/' %}aria-current="page"{% endif %}>
+                Home
+            </a>
 
-            <nav class="nav-links" id="navLinks">
+            {% if session.get('student_id') %}
 
-                <!-- HOME -->
-
-                <a href="/"
-                   class="{% if request.path == '/' %}active{% endif %}"
-                   {% if request.path == '/' %}aria-current="page"{% endif %}>
-                    Home
+                <a href="/student-dashboard"
+                   class="{% if request.path == '/student-dashboard' %}active{% endif %}"
+                   {% if request.path == '/student-dashboard' %}aria-current="page"{% endif %}>
+                    Dashboard
                 </a>
 
-                <!-- STUDENT NAVIGATION -->
+                <a href="/student-logout" class="nav-auth-btn logout-btn">
+                    Logout
+                </a>
 
-                {% if session.get('student_id') %}
+            {% else %}
 
-                    <a href="/student-dashboard"
-                       class="{% if request.path == '/student-dashboard' %}active{% endif %}"
-                       {% if request.path == '/student-dashboard' %}aria-current="page"{% endif %}>
-                        Student Dashboard
-                    </a>
+                <a href="/student-login"
+                   class="nav-auth-btn login-btn {% if request.path == '/student-login' %}active{% endif %}">
+                    Student Login
+                </a>
 
-                    <a href="/student-logout"
-                       class="nav-auth-btn logout-btn">
-                        Student Logout
-                    </a>
-
-                {% else %}
-
-                    <a href="/student-login"
-                       class="nav-auth-btn login-btn
-                       {% if request.path == '/student-login' %}active{% endif %}"
-                       {% if request.path == '/student-login' %}aria-current="page"{% endif %}>
-                        Student Login
-                    </a>
-
-                    <a href="/register"
-                       class="nav-auth-btn register-btn
-                       {% if request.path == '/register' %}active{% endif %}"
-                       {% if request.path == '/register' %}aria-current="page"{% endif %}>
-                        Register
-                    </a>
-
-                {% endif %}
-
-                <!-- ADMIN NAVIGATION -->
-
-                {% if admin_logged_in %}
-
-                    <a href="/admin"
-                       class="{% if request.path == '/admin' %}active{% endif %}"
-                       {% if request.path == '/admin' %}aria-current="page"{% endif %}>
-                        Manage Notes
-                    </a>
-
-                    <a href="/logout"
-                       class="nav-auth-btn logout-btn">
-                        Admin Logout
-                    </a>
-
-                {% endif %}
-
-            </nav>
-
-        </div>
-
-    </header>
-
-    <!-- MAIN CONTENT -->
-
-    <main class="main-container">
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-
-            {% if messages %}
-
-                <div class="flash-container">
-
-                    {% for category, message in messages %}
-
-                        <div class="flash-message {{ category }}">
-                            {{ message }}
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-            {% endif %}
-
-        {% endwith %}
-
-        {% block content %}
-        {% endblock %}
-
-    </main>
-
-    <!-- FOOTER -->
-
-    <footer class="footer">
-
-        <p>
-            © 2027 MyStudyHub.
-            All Rights Reserved.
-        </p>
-
-        <p>
-            Learn • Explore • Grow
-        </p>
-
-    </footer>
-
-    <!-- STUDENT ADVERTISEMENT POPUP -->
-
-    {% if session.get('student_id') and advertisement %}
-
-    <div class="ad-overlay"
-         id="adOverlay"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="adTitle">
-
-        <div class="ad-box">
-
-            <div class="ad-label">SPONSORED ADVERTISEMENT</div>
-
-            <h2 id="adTitle">
-                {{ advertisement.title }}
-            </h2>
-
-            {% if advertisement.image_url and
-                  (advertisement.image_url.startswith('https://') or
-                   advertisement.image_url.startswith('http://')) %}
-
-                <img class="ad-image"
-                     src="{{ advertisement.image_url }}"
-                     alt="Advertisement">
-
-            {% endif %}
-
-            {% if advertisement.message %}
-                <p>{{ advertisement.message }}</p>
-            {% endif %}
-
-            {% if advertisement.link_url and
-                  (advertisement.link_url.startswith('https://') or
-                   advertisement.link_url.startswith('http://')) %}
-
-                <a class="ad-visit"
-                   href="{{ advertisement.link_url }}"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    Learn More ↗
+                <a href="/register"
+                   class="nav-auth-btn register-btn {% if request.path == '/register' %}active{% endif %}">
+                    Get Started
                 </a>
 
             {% endif %}
 
-            <div class="ad-countdown" id="adCountdown">
-                Please wait 3 seconds to close this advertisement.
+            {% if admin_logged_in %}
+
+                <a href="/admin"
+                   class="{% if request.path == '/admin' %}active{% endif %}">
+                    Manage Notes
+                </a>
+
+                <a href="/logout" class="nav-auth-btn logout-btn">
+                    Admin Logout
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+
+<main class="main-container" id="main-content">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            <div class="flash-container">
+
+                {% for category, message in messages %}
+
+                    <div class="flash-message {{ category }}" role="status">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
             </div>
 
-            <button type="button"
-                    class="ad-close"
-                    id="adClose"
-                    disabled>
-                Close (3)
-            </button>
+        {% endif %}
 
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="footer-content">
+
+        <a href="/" class="footer-brand">
+            MyStudy<span>Hub</span>
+        </a>
+
+        <p>Making learning simpler, smarter and accessible.</p>
+
+        <div class="footer-bottom">
+            © 2027 MyStudyHub. All Rights Reserved.
+            <span>Learn • Explore • Grow</span>
         </div>
 
     </div>
 
-    <script>
-    (function () {
+</footer>
 
-        const overlay = document.getElementById("adOverlay");
-        const closeButton = document.getElementById("adClose");
-        const countdown = document.getElementById("adCountdown");
+<!-- STUDENT ADVERTISEMENT -->
 
-        if (!overlay || !closeButton) return;
+{% if session.get('student_id') and advertisement %}
 
-        const now = new Date();
+<div class="ad-overlay"
+     id="adOverlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="adTitle">
 
-        const today =
-            now.getFullYear() + "-" +
-            String(now.getMonth() + 1).padStart(2, "0") + "-" +
-            String(now.getDate()).padStart(2, "0");
+    <div class="ad-box">
 
-        const storageKey = "myStudyHubAdClosedDate";
+        <div class="ad-label">SPONSORED ADVERTISEMENT</div>
 
-        try {
-            if (localStorage.getItem(storageKey) === today) {
-                return;
-            }
-        } catch (error) {
-            console.warn("Advertisement storage unavailable.");
+        <h2 id="adTitle">{{ advertisement.title }}</h2>
+
+        {% if advertisement.image_url and
+              (advertisement.image_url.startswith('https://') or
+               advertisement.image_url.startswith('http://')) %}
+
+            <img class="ad-image"
+                 src="{{ advertisement.image_url }}"
+                 alt="Advertisement">
+
+        {% endif %}
+
+        {% if advertisement.message %}
+            <p>{{ advertisement.message }}</p>
+        {% endif %}
+
+        {% if advertisement.link_url and
+              (advertisement.link_url.startswith('https://') or
+               advertisement.link_url.startswith('http://')) %}
+
+            <a class="ad-visit"
+               href="{{ advertisement.link_url }}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Learn More ↗
+            </a>
+
+        {% endif %}
+
+        <div class="ad-countdown" id="adCountdown">
+            Please wait 3 seconds to close this advertisement.
+        </div>
+
+        <button type="button"
+                class="ad-close"
+                id="adClose"
+                disabled>
+            Close (3)
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+
+    const overlay = document.getElementById("adOverlay");
+    const closeButton = document.getElementById("adClose");
+    const countdown = document.getElementById("adCountdown");
+
+    if (!overlay || !closeButton) return;
+
+    const now = new Date();
+
+    const today =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+    const storageKey = "myStudyHubAdClosedDate";
+
+    try {
+        if (localStorage.getItem(storageKey) === today) {
+            return;
+        }
+    } catch (error) {
+        console.warn("Advertisement storage unavailable.");
+    }
+
+    overlay.style.display = "flex";
+
+    let remaining = 3;
+
+    const timer = setInterval(function () {
+
+        remaining--;
+
+        if (remaining > 0) {
+            closeButton.textContent = "Close (" + remaining + ")";
+        } else {
+
+            clearInterval(timer);
+
+            closeButton.disabled = false;
+            closeButton.classList.add("enabled");
+            closeButton.textContent = "Close Advertisement";
+
+            countdown.textContent =
+                "You can now close this advertisement.";
         }
 
-        overlay.style.display = "flex";
+    }, 1000);
 
-        let remaining = 3;
+    closeButton.addEventListener("click", function () {
 
-        const timer = setInterval(function () {
+        if (closeButton.disabled) return;
 
-            remaining--;
+        try {
+            localStorage.setItem(storageKey, today);
+        } catch (error) {
+            console.warn("Could not save advertisement status.");
+        }
 
-            if (remaining > 0) {
-                closeButton.textContent = "Close (" + remaining + ")";
-            } else {
+        overlay.style.display = "none";
 
-                clearInterval(timer);
+    });
 
-                closeButton.disabled = false;
-                closeButton.classList.add("enabled");
-                closeButton.textContent = "Close Advertisement";
+})();
+</script>
 
-                countdown.textContent =
-                    "You can now close this advertisement.";
-            }
+{% endif %}
 
-        }, 1000);
+<!-- MOBILE NAVIGATION -->
 
-        closeButton.addEventListener("click", function () {
+<script>
+(function () {
 
-            if (closeButton.disabled) return;
+    const menuButton = document.getElementById("navMenuBtn");
+    const navLinks = document.getElementById("navLinks");
 
-            try {
-                localStorage.setItem(storageKey, today);
-            } catch (error) {
-                console.warn("Could not save advertisement status.");
-            }
+    if (!menuButton || !navLinks) return;
 
-            overlay.style.display = "none";
+    menuButton.addEventListener("click", function () {
 
-        });
+        const isOpen = navLinks.classList.toggle("open");
 
-    })();
-    </script>
+        menuButton.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
 
-    {% endif %}
+        menuButton.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
 
-    <!-- MOBILE NAVIGATION SCRIPT -->
+        menuButton.textContent = isOpen ? "✕" : "☰";
 
-    <script>
-    (function () {
+    });
 
-        const menuButton = document.getElementById("navMenuBtn");
-        const navLinks = document.getElementById("navLinks");
+    navLinks.querySelectorAll("a").forEach(function (link) {
 
-        if (!menuButton || !navLinks) return;
+        link.addEventListener("click", function () {
 
-        menuButton.addEventListener("click", function () {
+            navLinks.classList.remove("open");
 
-            const isOpen = navLinks.classList.toggle("open");
-
-            menuButton.setAttribute(
-                "aria-expanded",
-                String(isOpen)
-            );
-
-            menuButton.textContent = isOpen ? "✕" : "☰";
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.setAttribute("aria-label", "Open navigation menu");
+            menuButton.textContent = "☰";
 
         });
 
-        navLinks.querySelectorAll("a").forEach(function (link) {
+    });
 
-            link.addEventListener("click", function () {
+})();
+</script>
 
-                navLinks.classList.remove("open");
-
-                menuButton.setAttribute("aria-expanded", "false");
-                menuButton.textContent = "☰";
-
-            });
-
-        });
-
-    })();
-    </script>
-
-    {% block scripts %}{% endblock %}
+{% block scripts %}{% endblock %}
 
 </body>
 </html>
