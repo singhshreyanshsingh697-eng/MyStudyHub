@@ -203,29 +203,60 @@ def search():
             """, (pattern, pattern, pattern, pattern)).fetchall()
     return render_template("search.html", q=q, results=results)
 
+
 @app.route("/note/<int:note_id>")
 def open_note(note_id):
+    # Require student login
+    if not session.get("student_id"):
+        flash("Please log in to view study notes.", "warning")
+        return redirect(url_for("student_login", next=request.path))
+
     with get_db() as db:
-        note = db.execute("SELECT * FROM notes WHERE id=?", (note_id,)).fetchone()
+        note = db.execute(
+            "SELECT * FROM notes WHERE id=?", (note_id,)
+        ).fetchone()
+
     if not note:
         abort(404)
+
     path = UPLOAD_DIR / note["filename"]
     if not path.is_file():
         abort(404)
-    return send_from_directory(UPLOAD_DIR, note["filename"], as_attachment=False,
-                               download_name=note["original_name"], mimetype="application/pdf")
+
+    return send_from_directory(
+        UPLOAD_DIR,
+        note["filename"],
+        as_attachment=False,
+        download_name=note["original_name"],
+        mimetype="application/pdf"
+    )
+
 
 @app.route("/download/<int:note_id>")
 def download_note(note_id):
+    # Require student login
+    if not session.get("student_id"):
+        flash("Please log in to download study notes.", "warning")
+        return redirect(url_for("student_login", next=request.path))
+
     with get_db() as db:
-        note = db.execute("SELECT * FROM notes WHERE id=?", (note_id,)).fetchone()
+        note = db.execute(
+            "SELECT * FROM notes WHERE id=?", (note_id,)
+        ).fetchone()
+
     if not note:
         abort(404)
+
     if not (UPLOAD_DIR / note["filename"]).is_file():
         abort(404)
-    return send_from_directory(UPLOAD_DIR, note["filename"], as_attachment=True,
-                               download_name=note["original_name"], mimetype="application/pdf")
 
+    return send_from_directory(
+        UPLOAD_DIR,
+        note["filename"],
+        as_attachment=True,
+        download_name=note["original_name"],
+        mimetype="application/pdf"
+    )
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
