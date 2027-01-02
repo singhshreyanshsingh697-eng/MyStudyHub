@@ -727,3 +727,50 @@
         margin-left: 42px;
     }
 }
+
+/* ===== BSC NOTES BOOK ILLUSTRATION FIX ===== */
+
+.book-stack {
+    width: 150px;
+    height: 180px;
+}
+
+.book {
+    width: 135px;
+    height: 165px;
+}
+
+.book-front {
+    width: 135px;
+    height: 165px;
+    padding: 25px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.book-front span {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: #91bdf4;
+}
+
+.book-front strong {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 27px;
+    line-height: 1;
+    letter-spacing: -1.5px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.book-front small {
+    font-size: 8px;
+    line-height: 1.5;
+    letter-spacing: 1.5px;
+    color: #91bdf4;
+}

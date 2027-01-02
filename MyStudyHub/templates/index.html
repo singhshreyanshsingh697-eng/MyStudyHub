@@ -1,13 +1,13 @@
 
 {% extends "base.html" %}
-{% block title %}My Study Hub | Semester 1{% endblock %}
+{% block title %}BSc Notes | My Study Hub{% endblock %}
 {% block content %}
 
 <section class="hero">
   <div class="hero-copy">
     <div class="eyebrow"><span class="pulse"></span> YOUR PERSONAL DIGITAL LIBRARY</div>
     <h1>Learn. Organise.<br><span>Excel.</span></h1>
-    <p>All your B.Sc. Semester 1 notes, organised in one place. Choose a subject and continue learning.</p>
+    <p>All your B.Sc. notes, organised in one place. Choose a subject and continue learning.</p>
 
     <form class="search-form" action="{{ url_for('search') }}" method="get">
       <span>⌕</span>
@@ -28,9 +28,9 @@
       <div class="book book-back"></div>
       <div class="book book-mid"></div>
       <div class="book book-front">
-        <span>SEM</span>
-        <strong>01</strong>
-        <small>STUDY NOTES</small>
+        <span>BSC</span>
+        <strong>NOTES</strong>
+        <small>YOUR DIGITAL LIBRARY</small>
       </div>
     </div>
     <div class="float-chip chip-top">✦ &nbsp; FOCUS</div>
@@ -43,7 +43,7 @@
     <div class="eyebrow">YOUR LIBRARY</div>
     <h2>Explore subjects</h2>
   </div>
-  <span class="muted">SEMESTER 01</span>
+  <span class="muted">BSC NOTES</span>
 </div>
 
 <section class="subject-grid">
